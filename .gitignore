@@ -1,0 +1,23 @@
+# Secrets and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.db-*
+*.sqlite*
+*.partial
+*.bak
+backups/
+data/
+storage/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Desktop build output
+desktop/bin/

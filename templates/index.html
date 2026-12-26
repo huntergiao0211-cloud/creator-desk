@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内容数据台 · 短视频 ERP</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="topbar" aria-label="主导航">
+      <a class="brand" href="/">
+        <span class="brand-mark">数</span>
+        <span>
+          <strong class="brand-name">内容数据台</strong>
+          <small class="brand-caption">SHORT VIDEO ERP</small>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="local-badge"><i class="status-dot"></i>本地数据工作台</span>
+        <span id="auth-user" class="local-badge">未登录</span>
+        <button id="data-info-button" class="button ghost" type="button">数据说明</button>
+        <a id="login-link" class="button ghost" href="#login-card">登录</a>
+        <button id="logout-button" class="button ghost" type="button" hidden>退出</button>
+        <a id="tiktok-connect" class="button ghost operator-only" href="/auth/tiktok" hidden>连接 TikTok</a>
+      </div>
+    </nav>
+
+    <main class="dashboard-main">
+      <section class="hero">
+        <div class="hero-kicker"><span>DATA DESK</span><i></i><span>多平台内容表现</span></div>
+        <h1>让每一次内容表现<br><em>都可被看见</em></h1>
+        <p>统一管理 TikTok、视频号与小红书的数据，<br>把零散的结果变成可执行的判断。</p>
+      </section>
+
+      <div id="sync-alert" class="alert warning" role="status"></div>
+      <div class="alert risk-note"><span class="alert-icon">!</span><span>视频号和小红书通过后台 CSV 导入，数据不是实时的。官方未向个人开发者开放视频数据 API，本系统不包含自动抓取能力。</span></div>
+
+      <section id="login-card" class="card login-card">
+        <div>
+          <span class="eyebrow">ACCESS</span>
+          <h2>登录数据工作台</h2>
+          <p class="muted">登录后按角色开放查看、导入和刷新能力。</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <label>用户名<input id="login-username" name="username" autocomplete="username" required></label>
+          <label>密码<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button primary" type="submit">登录</button>
+        </form>
+        <p id="login-error" class="error" role="alert"></p>
+        <p class="hint">首次部署请通过 <code>POST /auth/bootstrap</code> 创建唯一管理员。</p>
+      </section>
+
+      <div id="onboarding-modal" class="modal-backdrop" hidden>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+          <div class="modal-topline"><span class="eyebrow">WELCOME</span><button id="onboarding-close" class="icon-button" type="button" aria-label="跳过引导">×</button></div>
+          <h2 id="onboarding-title">先用 3 步了解数据工作台</h2>
+          <div class="guide-progress"><i></i><i></i><i></i></div>
+          <div id="onboarding-step" class="guide-step"></div>
+          <div class="modal-actions"><button id="onboarding-skip" class="button ghost" type="button">跳过</button><button id="onboarding-next" class="button primary" type="button">下一步</button></div>
+        </section>
+      </div>
+
+      <div id="data-info-modal" class="modal-backdrop" hidden>
+        <section class="modal-card data-info-card" role="dialog" aria-modal="true" aria-labelledby="data-info-title">
+          <div class="modal-topline"><span class="eyebrow">DATA NOTES</span><button id="data-info-close" class="icon-button" type="button" aria-label="关闭数据说明">×</button></div>
+          <h2 id="data-info-title">数据说明</h2>
+          <div id="data-info-list" class="data-info-list"></div>
+          <div class="data-info-copy">
+            <p>视频号和小红书的数据来自后台 CSV 导入，不是实时数据，需要定期重新导出并上传。</p>
+            <p>抖音暂未接入，原因是个人开发者的数据权限受限，不是系统故障。</p>
+            <p class="metric-note">小红书“阅读量”≠ TikTok“播放量”，跨平台不要直接相加。</p>
+          </div>
+        </section>
+      </div>
+
+      <div id="dashboard-body" hidden>
+      <section class="card toolbar-card">
+        <div>
+          <span class="eyebrow">WORKSPACE</span>
+          <h2>数据看板</h2>
+          <p id="status" class="muted">准备加载数据…</p>
+        </div>
+        <div class="toolbar-actions">
+          <label class="platform-filter" for="platform"><span>数据源</span>
+            <select id="platform">
+              <option value="tiktok">TikTok</option>
+              <option value="video_channels">视频号</option>
+              <option value="xiaohongshu">小红书</option>
+            </select>
+          </label>
+          <button id="refresh" class="button primary operator-only" type="button"><span>↻</span>刷新数据</button>
+        </div>
+        <p class="hint toolbar-hint">点击“刷新数据”拉取最新数据，当前版本不会定时自动更新。</p>
+      </section>
+
+      <section class="grid-two">
+        <article class="card account-card">
+          <div class="section-heading"><div><span class="eyebrow">ACCOUNT</span><h2>账号概览</h2></div><span class="soft-pill">授权账号</span></div>
+          <div class="account-row">
+            <img id="avatar" src="" alt="账号头像">
+            <div><h3 id="display-name">加载中…</h3><p class="muted">粉丝数 <strong id="followers">—</strong></p></div>
+          </div>
+          <p id="notice" class="notice"></p>
+          <p id="account-error" class="error" role="alert"></p>
+        </article>
+
+        <article class="card source-card">
+          <div class="section-heading"><div><span class="eyebrow">SOURCES</span><h2>数据源状态</h2></div><span class="soft-pill">实时查看</span></div>
+          <div id="source-status" class="source-status"><p class="muted">正在读取数据源状态…</p></div>
+        </article>
+      </section>
+
+      <section class="card video-card">
+        <div class="section-heading video-heading">
+          <div><span class="eyebrow">CONTENT PERFORMANCE</span><h2>视频表现</h2></div>
+          <span class="muted">仅在同一平台内排序和查看指标</span>
+        </div>
+        <p id="videos-error" class="error" role="alert"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>封面</th><th>标题</th><th>发布时间</th><th>播放 / 阅读</th><th>点赞</th><th>评论</th><th>分享</th><th>最后同步</th><th>来源</th></tr></thead>
+            <tbody id="video-rows"><tr><td colspan="9" class="empty-state">正在读取视频数据…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card comparison-note">
+        <div class="section-heading"><div><span class="eyebrow">CROSS-PLATFORM VIEW</span><h2>跨平台对比提示</h2></div><span class="soft-pill">口径提醒</span></div>
+        <p>各平台指标口径不同，数值仅供参考，不建议直接相加。小红书阅读量和 TikTok 播放量只能分别在各自平台内解读。</p>
+      </section>
+
+      <section class="grid-two upload-grid operator-only">
+        <article class="card upload-card">
+          <div class="section-heading"><div><span class="eyebrow">MANUAL IMPORT</span><h2>视频号 CSV</h2></div><span class="source-tag import">手动导入</span></div>
+          <p class="muted">视频号官方未开放视频数据 API，请从视频号助手后台导出 CSV 后上传。</p>
+          <a href="/import/templates/video_channels.csv">下载模板</a>
+          <p class="hint">仅接受 CSV，最大 10MB；支持 UTF-8 / UTF-8-SIG / GBK。标题、发布时间和播放量／阅读量必填。</p>
+          <div class="upload-controls"><input id="channels-file" type="file" accept=".csv,text/csv"><button id="channels-import" class="button secondary" type="button">导入视频号数据</button></div>
+          <label><input id="channels-skip" type="checkbox"> 跳过错误行继续导入</label>
+          <button id="channels-report" class="button secondary" type="button" hidden>下载错误行报告 CSV</button>
+          <pre id="channels-errors" class="validation-errors" aria-live="polite"></pre>
+          <p id="channels-result" class="import-result"></p>
+        </article>
+        <article class="card upload-card">
+          <div class="section-heading"><div><span class="eyebrow">MANUAL IMPORT</span><h2>小红书 CSV</h2></div><span class="source-tag import">手动导入</span></div>
+          <p class="muted">创作中心导出“笔记数据”后上传，阅读量会保留原始口径提示。</p>
+          <a href="/import/templates/xiaohongshu.csv">下载模板</a>
+          <p class="hint">仅接受 CSV，最大 10MB；支持 UTF-8 / UTF-8-SIG / GBK。标题、发布时间和播放量／阅读量必填。</p>
+          <div class="upload-controls"><input id="xhs-file" type="file" accept=".csv,text/csv"><button id="xhs-import" class="button secondary" type="button">导入小红书数据</button></div>
+          <label><input id="xhs-skip" type="checkbox"> 跳过错误行继续导入</label>
+          <button id="xhs-report" class="button secondary" type="button" hidden>下载错误行报告 CSV</button>
+          <pre id="xhs-errors" class="validation-errors" aria-live="polite"></pre>
+          <p id="xhs-result" class="import-result"></p>
+        </article>
+      </section>
+
+      <section class="card history-card">
+        <div class="section-heading"><div><span class="eyebrow">AUDIT TRAIL</span><h2>导入历史</h2></div><span class="muted">记录每次 CSV 导入结果</span></div>
+        <div id="import-history" class="history-table"><p class="muted">暂无导入记录</p></div>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

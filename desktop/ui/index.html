@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>创作看板</title>
+<link rel="stylesheet" href="desk.css">
+<script defer src="trend.js"></script>
+<script defer src="desk.js"></script>
+</head>
+<body>
+<header><div class="shell top">
+  <div class="brand"><i class="mark"><b></b><b></b><b></b></i>创作看板</div>
+  <span class="today" id="today"></span>
+  <div class="actions"><button id="help" class="quiet">使用说明</button>
+  <button class="primary" id="refresh"><span class="rotate">↻</span>全部更新</button></div>
+</div></header>
+<main class="shell">
+  <div class="section-title"><h1>账号概览</h1><span id="summary" role="status"></span></div>
+  <div id="cards"></div>
+  <div id="alert" role="alert" hidden></div>
+  <section id="trends" aria-label="增长趋势" hidden>
+    <div class="trend-head">
+      <h2>增长趋势</h2>
+      <select id="trendSite" aria-label="趋势平台"></select>
+      <select id="trendMetric" aria-label="趋势指标">
+        <option value="views">观看量</option><option value="likes">获赞</option>
+        <option value="fans">粉丝数</option><option value="saves">收藏</option><option value="comments">评论</option>
+      </select>
+      <select id="trendPeriod" aria-label="统计时间">
+        <option value="1">近 24 小时</option><option value="7" selected>近 7 天</option><option value="30">近 30 天</option>
+      </select>
+    </div>
+    <div class="plots">
+      <div class="timeline">
+        <div class="delta"><strong id="latest"></strong><span id="change"></span><span id="basis"></span></div>
+        <div id="line"></div>
+      </div>
+      <div class="ranking"><h3 id="rankLabel"></h3><div id="rank"></div></div>
+    </div>
+  </section>
+  <section class="library">
+    <div class="toolbar"><h2>作品明细</h2><div id="tabs"></div>
+      <label class="search"><i></i><input id="search" type="search" placeholder="搜索作品标题" aria-label="搜索作品标题"></label>
+    </div>
+    <div class="tableBox"><table>
+      <thead><tr><th>作品标题</th><th>平台</th><th>发布时间</th>
+        <th><button data-sort="views">播放 / 阅读</button></th>
+        <th><button data-sort="likes">点赞</button></th>
+        <th><button data-sort="saves">收藏</button></th>
+        <th><button data-sort="comments">评论</button></th>
+      </tr></thead><tbody id="works"></tbody>
+    </table></div>
+    <div class="empty" id="empty">
+      <div class="art" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      <h3 id="emptyTitle"></h3><p id="emptyText"></p>
+      <button id="emptyAction" class="outlined"></button>
+    </div>
+    <div class="foot"><span id="range"></span><span>各平台播放、阅读与浏览口径不同，请分平台查看。</span></div>
+  </section>
+</main>
+<dialog id="instructions">
+  <div class="dialog-title"><h2>如何更新看板</h2><button class="close" aria-label="关闭">×</button></div>
+  <ol>
+    <li><strong>在官网登录</strong><p>点击平台卡片上的“登录官网”，在官方页面选择扫码登录。可用的登录方式由平台提供。每个平台使用一个本机账号。</p></li>
+    <li><strong>选择你本人的数据页</strong><p>进入创作者概览、作品管理或个人主页，等数字显示后点“读取此页并返回”。如果概览与作品分开，可分别打开并读取。社区平台请进入自己的帖子列表。</p></li>
+    <li><strong>遇到读不到的数字</strong><p>点“标记字段”，选指标后直接点页面上的数字。作品列表请标记同一条作品的标题和各项数字，再点“读取此页并返回”。页面改版后可重置标记。</p></li>
+    <li><strong>下次启动自动尝试更新</strong><p>先显示上次保存的数字，再读取已连接平台。若提示重新登录，请在官网完成验证。关闭窗口即结束本次更新。</p></li>
+  </ol>
+  <p class="muted">优先显示官网账号数据。官网未列出累计数时，按本平台已读作品合计，条数按各项可读的数据分别标注。横线表示未取到，粉丝指数与粉丝人数分开记录。悬停数字可查看采集时间。</p>
+  <p class="muted">趋势只比较同平台、同口径的本机记录。首次读取提供基准，更新后显示变化。仅有部分作品时，样本变化会重新开始对比。关闭软件期间不会采集。</p>
+  <button id="got" class="primary">知道了</button>
+</dialog>
+</body></html>
