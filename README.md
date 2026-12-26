@@ -21,13 +21,25 @@
 
 ## 安装桌面版
 
-需要 Windows x64、.NET Framework 4.8 和 [Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。在项目目录运行：
+适用于 64 位 Windows 10 和 11。
+
+1. 在 [Releases](https://github.com/huntergiao0211-cloud/creator-desk/releases/latest) 下载 `CreatorDesk-版本号-win-x64.zip`。
+2. 完整解压到一个固定的文件夹，不要直接在压缩包里运行。
+3. 双击 `CreatorDesk.exe`。
+
+程序没有代码签名，Windows 可能提示「已保护你的电脑」。请先确认文件来自本仓库，并与发布页的 SHA-256 核对，再决定是否运行。也可以自行从源码构建。
+
+启动时提示缺少运行时，请安装微软的 [Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。Windows 11 通常已自带。
+
+### 从源码构建
+
+需要 .NET Framework 4.8。在项目目录运行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\desktop\build.ps1 -Shortcut
 ```
 
-脚本会从 NuGet 下载固定版本的 WebView2 SDK、核对 SHA-256、编译程序，并在桌面创建快捷方式。不需要快捷方式时去掉 `-Shortcut`。程序运行时会加载 `desktop` 里的界面和脚本，请保留整个目录。
+脚本会从 NuGet 下载固定版本的 WebView2 SDK、核对 SHA-256、编译程序，并在桌面创建快捷方式。不需要快捷方式时去掉 `-Shortcut`。从源码运行时请保留整个 `desktop` 目录。
 
 ## 使用
 
@@ -81,7 +93,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\desktop\build.ps1
 python -m pytest -q tests desktop
 ```
 
-测试使用模拟页面和模拟接口，不访问真实账号。提交问题或代码前请看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+测试使用模拟页面和模拟接口，不访问真实账号。生成下载包使用 `desktop\package.ps1 -Version 0.1.0`，结果在 `desktop\dist`。提交问题或代码前请看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 许可证
 

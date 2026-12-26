@@ -21,3 +21,4 @@ __pycache__/
 
 # Desktop build output
 desktop/bin/
+desktop/dist/

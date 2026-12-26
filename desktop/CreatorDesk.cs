@@ -14,7 +14,9 @@ using Microsoft.Web.WebView2.WinForms;
 
 class CreatorDesk : Form
 {
-    static readonly string Root = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+    // Release packages keep the UI beside the exe. Source builds put the exe in desktop/bin.
+    static readonly string Here = AppDomain.CurrentDomain.BaseDirectory;
+    static readonly string Root = Directory.Exists(Path.Combine(Here, "ui")) ? Here : Path.GetFullPath(Path.Combine(Here, ".."));
     static readonly string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CreatorDesk", "Browser");
     const string Start = "https://dashboard.local/index.html";
     const string DouyinFans = "https://creator.douyin.com/creator-micro/data/following/follower";
